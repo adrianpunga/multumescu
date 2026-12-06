@@ -1,0 +1,9 @@
+databaseChangeLog:
+  - changeSet:
+      id: 0021-retain-chat-context
+      author: multumescu
+      changes:
+        - sqlFile:
+            path: ../sql/0021-retain-chat-context.sql
+            relativeToChangelogFile: true
+

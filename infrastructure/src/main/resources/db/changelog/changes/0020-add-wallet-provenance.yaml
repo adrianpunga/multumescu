@@ -1,0 +1,9 @@
+databaseChangeLog:
+  - changeSet:
+      id: 0020-add-wallet-provenance
+      author: multumescu
+      changes:
+        - sqlFile:
+            path: ../sql/0020-add-wallet-provenance.sql
+            relativeToChangelogFile: true
+

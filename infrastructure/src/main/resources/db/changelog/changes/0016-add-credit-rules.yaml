@@ -1,0 +1,8 @@
+databaseChangeLog:
+  - changeSet:
+      id: 0016-add-credit-rules
+      author: multumescu
+      changes:
+        - sqlFile:
+            path: ../sql/0016-add-credit-rules.sql
+            relativeToChangelogFile: true

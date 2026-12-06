@@ -1,0 +1,12 @@
+databaseChangeLog:
+  - changeSet:
+      id: "0004-require-listing-owner"
+      author: multumescu
+      dbms: postgresql
+      changes:
+        - sqlFile:
+            path: ../sql/0004-require-listing-owner.sql
+            relativeToChangelogFile: true
+      rollback:
+        - sql:
+            sql: ALTER TABLE multumescu.listing DROP COLUMN owner_id;

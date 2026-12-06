@@ -1,0 +1,12 @@
+databaseChangeLog:
+  - changeSet:
+      id: "0009-create-reservation-requests"
+      author: multumescu
+      dbms: postgresql
+      changes:
+        - sqlFile:
+            path: ../sql/0009-create-reservation-requests.sql
+            relativeToChangelogFile: true
+      rollback:
+        - sql:
+            sql: DROP TABLE multumescu.reservation_request;

@@ -1,0 +1,74 @@
+databaseChangeLog:
+  - include:
+      file: changes/0001-create-application-schema.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: changes/0002-create-listing.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: changes/0003-create-app-user.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: changes/0004-require-listing-owner.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: changes/0005-create-listing-photo.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: changes/0006-enable-catalog-unaccent.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: changes/0007-normalize-listing-categories.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: changes/0008-create-listing-favorites.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: changes/0009-create-reservation-requests.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: changes/0010-add-reservation-handover.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: changes/0011-create-reservation-notifications.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: changes/0012-add-notification-actor-context.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: changes/0013-create-wallet-entry.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: changes/0014-add-checkout-price.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: changes/0015-create-listing-chat.yaml
+      relativeToChangelogFile: true
+
+  - include:
+      file: changes/0016-add-credit-rules.yaml
+      relativeToChangelogFile: true
+
+  - include:
+      file: changes/0017-add-account-profile.yaml
+      relativeToChangelogFile: true
+
+  - include:
+      file: changes/0018-add-email-credentials.yaml
+      relativeToChangelogFile: true
+
+  - include:
+      file: changes/0019-add-credential-session-version.yaml
+      relativeToChangelogFile: true
+
+  - include:
+      file: changes/0020-add-wallet-provenance.yaml
+      relativeToChangelogFile: true
+
+  - include:
+      file: changes/0021-retain-chat-context.yaml
+      relativeToChangelogFile: true
+
+  - include:
+      file: changes/0022-add-contact-email.yaml
+      relativeToChangelogFile: true

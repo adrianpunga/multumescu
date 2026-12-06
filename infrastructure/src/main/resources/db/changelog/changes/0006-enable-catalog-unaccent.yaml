@@ -1,0 +1,12 @@
+databaseChangeLog:
+  - changeSet:
+      id: "0006-enable-catalog-unaccent"
+      author: multumescu
+      dbms: postgresql
+      changes:
+        - sqlFile:
+            path: ../sql/0006-enable-catalog-unaccent.sql
+            relativeToChangelogFile: true
+      rollback:
+        - sql:
+            sql: DROP EXTENSION unaccent;

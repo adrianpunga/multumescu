@@ -1,0 +1,11 @@
+databaseChangeLog:
+  - changeSet:
+      id: 0022-add-contact-email
+      author: multumescu
+      changes:
+        - sqlFile:
+            path: ../sql/0022-add-contact-email.sql
+            relativeToChangelogFile: true
+      rollback:
+        - sql:
+            sql: ALTER TABLE multumescu.app_user DROP COLUMN contact_email;

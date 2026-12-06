@@ -1,0 +1,9 @@
+databaseChangeLog:
+  - changeSet:
+      id: "0015-create-listing-chat"
+      author: multumescu
+      dbms: postgresql
+      changes:
+        - sqlFile:
+            path: ../sql/0015-create-listing-chat.sql
+            relativeToChangelogFile: true

@@ -1,0 +1,9 @@
+databaseChangeLog:
+  - changeSet:
+      id: "0013-create-wallet-entry"
+      author: multumescu
+      dbms: postgresql
+      changes:
+        - sqlFile:
+            path: ../sql/0013-create-wallet-entry.sql
+            relativeToChangelogFile: true

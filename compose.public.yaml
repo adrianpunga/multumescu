@@ -1,0 +1,10 @@
+# Opt-in settings for an HTTPS Cloudflare Tunnel. See docs/desktop-tunnel.md.
+# Merge after compose.yaml and compose.app.yaml.
+services:
+  app:
+    environment:
+      SERVER_SERVLET_SESSION_COOKIE_SECURE: "true"
+      SERVER_FORWARD_HEADERS_STRATEGY: NATIVE
+      # Cloudflare overwrites this header with the visitor IP.
+      SERVER_TOMCAT_REMOTEIP_REMOTE_IP_HEADER: CF-Connecting-IP
+      MULTUMESCU_AUTH_PUBLIC_URL: ${MULTUMESCU_PUBLIC_URL:-https://tester.multumescu.ro}

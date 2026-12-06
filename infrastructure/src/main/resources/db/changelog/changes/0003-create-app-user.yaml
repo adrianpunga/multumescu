@@ -1,0 +1,12 @@
+databaseChangeLog:
+  - changeSet:
+      id: "0003-create-app-user"
+      author: multumescu
+      dbms: postgresql
+      changes:
+        - sqlFile:
+            path: ../sql/0003-create-app-user.sql
+            relativeToChangelogFile: true
+      rollback:
+        - sql:
+            sql: DROP TABLE multumescu.app_user;

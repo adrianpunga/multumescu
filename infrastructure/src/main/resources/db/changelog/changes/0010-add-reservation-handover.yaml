@@ -1,0 +1,9 @@
+databaseChangeLog:
+  - changeSet:
+      id: "0010-add-reservation-handover"
+      author: multumescu
+      dbms: postgresql
+      changes:
+        - sqlFile:
+            path: ../sql/0010-add-reservation-handover.sql
+            relativeToChangelogFile: true

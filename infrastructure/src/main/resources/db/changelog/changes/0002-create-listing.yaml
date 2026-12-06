@@ -1,0 +1,13 @@
+databaseChangeLog:
+  - changeSet:
+      id: "0002-create-listing"
+      author: multumescu
+      dbms: postgresql
+      comment: Add the initial standalone listing catalog, without accounts or credit movements.
+      changes:
+        - sqlFile:
+            path: ../sql/0002-create-listing.sql
+            relativeToChangelogFile: true
+      rollback:
+        - sql:
+            sql: DROP TABLE multumescu.listing;

@@ -1,0 +1,12 @@
+databaseChangeLog:
+  - changeSet:
+      id: "0008-create-listing-favorites"
+      author: multumescu
+      dbms: postgresql
+      changes:
+        - sqlFile:
+            path: ../sql/0008-create-listing-favorites.sql
+            relativeToChangelogFile: true
+      rollback:
+        - sql:
+            sql: DROP TABLE multumescu.listing_favorite;

@@ -1,0 +1,12 @@
+databaseChangeLog:
+  - changeSet:
+      id: "0005-create-listing-photo"
+      author: multumescu
+      dbms: postgresql
+      changes:
+        - sqlFile:
+            path: ../sql/0005-create-listing-photo.sql
+            relativeToChangelogFile: true
+      rollback:
+        - sql:
+            sql: DROP TABLE multumescu.listing_photo;

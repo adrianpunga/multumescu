@@ -1,0 +1,8 @@
+databaseChangeLog:
+  - changeSet:
+      id: 0017-add-account-profile
+      author: multumescu
+      changes:
+        - sqlFile:
+            path: ../sql/0017-add-account-profile.sql
+            relativeToChangelogFile: true

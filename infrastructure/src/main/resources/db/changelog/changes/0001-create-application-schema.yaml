@@ -1,0 +1,13 @@
+databaseChangeLog:
+  - changeSet:
+      id: "0001-create-application-schema"
+      author: multumescu
+      dbms: postgresql
+      comment: Create the application namespace without introducing unapproved business tables.
+      changes:
+        - sqlFile:
+            path: ../sql/0001-create-application-schema.sql
+            relativeToChangelogFile: true
+      rollback:
+        - sql:
+            sql: DROP SCHEMA multumescu;

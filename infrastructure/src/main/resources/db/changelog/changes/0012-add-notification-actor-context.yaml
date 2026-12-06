@@ -1,0 +1,9 @@
+databaseChangeLog:
+  - changeSet:
+      id: "0012-add-notification-actor-context"
+      author: multumescu
+      dbms: postgresql
+      changes:
+        - sqlFile:
+            path: ../sql/0012-add-notification-actor-context.sql
+            relativeToChangelogFile: true
