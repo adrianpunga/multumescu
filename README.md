@@ -243,3 +243,9 @@ Set MULTUMESCU_LISTING_ALLOWED_PRICES as a comma-separated scalar to configure
 options after restart. The API enforces the same list. Historical prices remain
 unchanged until editing, when an allowed value is required. See ADR-0026 and
 [the listing API guide](docs/listing-api.md#fixed-listing-values).
+
+## Privacy requests
+
+The public data-deletion page prepares requests for the monitored contact mailbox.
+See [privacy and data deletion](docs/privacy-and-data-deletion.md) for the manual
+processing workflow, public terms/privacy/cookie pages and operational responsibilities.

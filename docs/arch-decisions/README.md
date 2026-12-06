@@ -50,6 +50,12 @@ guides; do not append session logs or conversational evidence to ADRs.
 
 Next available ID: 0027.
 
+| [0027](doc/adr/adr-0027-email-data-deletion-requests.md) | Receive data deletion requests through a monitored mailbox | Accepted | 2026-12-06 |
+
+| [0028](doc/adr/adr-0028-public-privacy-and-cookie-pages.md) | Publish privacy and cookie information through the shared footer | Accepted | 2026-12-06 |
+
+| [0029](doc/adr/adr-0029-instructions-only-data-deletion.md) | Provide instructions-only data deletion requests | Accepted | 2026-12-06 |
+
 ## Implementation baseline and remaining questions
 
 The [current end-to-end model](../end-to-end-design.md) is reconciled with code.

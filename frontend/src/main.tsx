@@ -3,6 +3,11 @@ import { createRoot } from 'react-dom/client'
 import { HashRouter, Link, Route, Routes, useParams, useSearchParams, useNavigate, useLocation } from 'react-router-dom'
 import { Eye, EyeOff, Heart, LayoutGrid, ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Bell, Check, ChevronDown, ClipboardList, Image as ImageIcon, LogOut, MapPin, MessageCircle, Package, Plus, Repeat2, RotateCw, ShoppingCart, UserRound, Wallet as WalletIcon } from 'lucide-react'
 import './style.css'
+import { DataDeletionPage } from './privacy/DataDeletionPage'
+import { PrivacyPolicyPage } from './privacy/PrivacyPolicyPage'
+import { CookiesPage } from './privacy/CookiesPage'
+import { TermsPage } from './privacy/TermsPage'
+import { SiteFooter } from './privacy/SiteFooter'
 const brandReference = new URL('./brand-reference.jpg', import.meta.url).href
 type Listing = {id:string; title:string; description:string; category:string; condition:string; locality:string; priceCredits:number; coverPhotoUrl:string; version:number}
 type Page = {content:Listing[]; totalElements:number; last:boolean}
@@ -1653,6 +1658,7 @@ function AuthForm({initialMode,token,onLogin,onBrowse,titleId}:{initialMode:Auth
     <p className="auth-footer-note">{mode === 'register' ?
       'Contul creat cu e-mail se activează după confirmarea adresei.' :
       'Poți explora anunțurile fără cont. Conectează-te pentru a publica, salva favorite și trimite mesaje.'}</p>
+    <p className="auth-legal-links"><Link to="/terms" onClick={onBrowse}>Termeni și condiții</Link><Link to="/privacy" onClick={onBrowse}>Confidențialitate</Link><Link to="/cookies" onClick={onBrowse}>Cookies</Link></p>
   </div>
 }
 
@@ -1831,11 +1837,15 @@ function App() {
         titleId="auth-dialog-title" onBrowse={() => authDialog.current?.close()}/>}
     </dialog>
     <Routes>
+      <Route path="/data-deletion" element={<DataDeletionPage/>}/>
+      <Route path="/privacy" element={<PrivacyPolicyPage/>}/>
+      <Route path="/terms" element={<TermsPage/>}/>
+      <Route path="/cookies" element={<CookiesPage/>}/>
       <Route path="/auth/:action/:token" element={<AuthLink onLogin={finishLogin}/>}/>
       <Route path="/messages" element={signedIn ? <ChatInbox revision={chatRevision} connection={chatConnection}/> : <p>Autentifică-te pentru a vedea mesajele.</p>}/>
       <Route path="/messages/listing/:listingId" element={signedIn ? <ChatThread revision={chatRevision} onRead={refreshChat} connection={chatConnection}/> : <p>Autentifică-te pentru a trimite mesaje.</p>}/>
       <Route path="/messages/:conversationId" element={signedIn ? <ChatThread revision={chatRevision} onRead={refreshChat} connection={chatConnection}/> : <p>Autentifică-te pentru a vedea conversația.</p>}/><Route path="/cart" element={signedIn ? <Cart key={account?.id} items={cart} replace={item => updateCart(current => current.map(existing => existing.id === item.id ? item : existing))} remove={id => updateCart(items => items.filter(item => item.id !== id))} clear={() => updateCart(() => [])}/> : <p>Autentifică-te pentru a vedea coșul.</p>}/><Route path="/admin/credit-rules" element={account?.administrator ? <CreditRulesAdmin/> : <p>Acces disponibil administratorilor.</p>}/><Route path="/profile" element={signedIn ? <ProfilePage/> : <p>Autentifică-te pentru a vedea profilul.</p>}/><Route path="/wallet" element={signedIn ? <Wallet/> : <p>Autentifică-te pentru a vedea portofelul.</p>}/><Route path="/notifications" element={signedIn ? <NotificationInbox onRead={() => setNotificationRevision(value => value + 1)}/> : <p>Autentifică-te pentru a vedea notificările.</p>}/><Route path="/transactions/:id" element={signedIn ? <TransactionDetail/> : <p>Autentifică-te pentru a vedea tranzacția.</p>}/><Route path="/requests" element={signedIn ? <ReservationList/> : <p>Autentifică-te pentru a vedea cererile.</p>}/><Route path="/favorites" element={signedIn ? <Favorites/> : <p>Autentifică-te pentru a vedea favoritele.</p>}/><Route path="/my-listings" element={signedIn ? <MyListings/> : <p>Autentifică-te pentru a gestiona anunțurile.</p>}/><Route path="/" element={<Catalog signedIn={signedIn} addToCart={item => updateCart(items => [...items.filter(existing => existing.id !== item.id),item])}/>}/><Route path="/listing/:id" element={<Detail signedIn={signedIn} addToCart={item => updateCart(items => [...items.filter(existing => existing.id !== item.id),item])}/>}/><Route path="/publish" element={<Publish signedIn={signedIn}/>}/></Routes>
-  </main><footer><span>Multumescu</span><Link to="/">Explorează donațiile</Link></footer></HashRouter>
+  </main><SiteFooter brandImage={brandReference}/></HashRouter>
 }
 
 createRoot(document.getElementById('root')!).render(<App/>)
