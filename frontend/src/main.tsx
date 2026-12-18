@@ -25,6 +25,7 @@ async function request<T>(url:string, init?:RequestInit):Promise<T> {
       const conflicts:Record<string,string> = {
         'The listing is no longer available.':'Un produs nu mai este disponibil. Scoate-l din coș și încearcă din nou.',
         'The listing price changed.':'Prețul unui produs s-a schimbat. Redeschide anunțul și adaugă-l din nou în coș.',
+        'A sold listing cannot be modified.':'Anunțul vândut nu mai poate fi modificat.',
         'Insufficient wallet balance.':'Soldul nu mai este suficient pentru această achiziție.',
       }
       if (problem && conflicts[problem.detail]) throw new Error(conflicts[problem.detail])
@@ -360,7 +361,7 @@ function NotificationInbox({onRead}:{onRead:() => void}) {
     </div>}
   </section>
 }
-type ReservationAvailability = {listingId:string; reserved:boolean; owned:boolean; pending:boolean; delivered:boolean}
+type ReservationAvailability = {listingId:string; reserved:boolean; owned:boolean; pending:boolean; delivered:boolean; sold:boolean}
 
 function availabilityUrl(ids?:string[]) {
   return ids?.length ? reservationUrl + '/availability?listingIds=' + ids.join(',') : undefined
@@ -1330,6 +1331,8 @@ function MyListings() {
   const [revision, setRevision] = useState(0)
   const page = Math.min(100000, Math.max(0, Math.trunc(Number(params.get('page')) || 0)))
   const {data, error} = useData<Page>('/api/v1/listings/mine?size=12&page=' + page, revision)
+  const {data:availability, error:availabilityError} = useData<ReservationAvailability[]>(
+    availabilityUrl(data?.content.map(item => item.id)), revision)
 
   function refresh(afterDelete = false) {
     if (afterDelete && data?.content.length === 1 && page > 0) {
@@ -1344,7 +1347,9 @@ function MyListings() {
     {error && <p role="alert">{error}</p>}
     {!data && !error && <p role="status">Se încarcă anunțurile…</p>}
     {data?.content.length === 0 && <p>{page > 0 ? 'Nu există anunțuri pe această pagină.' : 'Încă nu ai publicat niciun anunț.'}</p>}
-    {data?.content.map(item => <OwnedListing key={item.id} item={item} refresh={refresh}/>)}
+    {availabilityError && <p role="alert">Disponibilitatea anunțurilor nu a putut fi verificată. <button className="quiet" onClick={() => refresh()}>Reîncearcă</button></p>}
+    {data?.content.map(item => <OwnedListing key={item.id} item={item}
+      availability={availability?.find(status => status.listingId === item.id)} refresh={refresh}/>)}
     {data && (page > 0 || !data.last) && <nav className="pagination" aria-label="Paginile donațiilor mele">
       <button disabled={page === 0} onClick={() => setParams({page: String(page - 1)})}>Înapoi</button>
       <button disabled={data.last} onClick={() => setParams({page: String(page + 1)})}>Înainte</button>
@@ -1352,7 +1357,10 @@ function MyListings() {
   </section>
 }
 
-function OwnedListing({item, refresh}:{item:Listing; refresh:(afterDelete?:boolean) => void}) {
+function OwnedListing({item, availability, refresh}:{
+  item:Listing; availability?:ReservationAvailability; refresh:(afterDelete?:boolean) => void
+}) {
+  const editable = availability?.sold === false
   const [panel, setPanel] = useState<'edit' | 'photos'>()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -1392,7 +1400,8 @@ function OwnedListing({item, refresh}:{item:Listing; refresh:(afterDelete?:boole
       <div><h2><Link to={'/listing/' + item.id}>{item.title}</Link></h2>
         <p>{item.priceCredits} de mulțumescuri · {item.locality}</p></div>
     </div>
-    <div className="owned-actions">
+    {availability?.sold && <p className="reservation-status">{availability.delivered ? 'Predat' : 'Achiziționat · de predat'}</p>}
+    {editable && <div className="owned-actions">
       <button className="quiet" disabled={busy} onClick={() => setPanel(panel === 'edit' ? undefined : 'edit')}>Editează</button>
       <button className="quiet" disabled={busy} onClick={() => setPanel(panel === 'photos' ? undefined : 'photos')}>Gestionează fotografiile</button>
       <button className="quiet danger" disabled={busy} onClick={() => {
@@ -1400,9 +1409,9 @@ function OwnedListing({item, refresh}:{item:Listing; refresh:(afterDelete?:boole
           void mutate(() => write(url, undefined, {'If-Match':'"' + item.version + '"'}, 'DELETE'), true)
         }
       }}>Șterge anunțul</button>
-    </div>
+    </div>}
     {error && <p role="alert">{error} <button className="quiet" onClick={() => refresh()}>Reîncarcă anunțurile</button></p>}
-    {panel === 'edit' && <form className="owned-form" onSubmit={save}>
+    {editable && panel === 'edit' && <form className="owned-form" onSubmit={save}>
       <label>Titlu<input name="title" defaultValue={item.title} maxLength={160} required/></label>
       <label>Descriere<textarea name="description" defaultValue={item.description} maxLength={5000} required/></label>
       <div className="form-grid">
@@ -1415,7 +1424,7 @@ function OwnedListing({item, refresh}:{item:Listing; refresh:(afterDelete?:boole
       </div>
       <button className="button primary" disabled={busy || !prices.values}>Salvează modificările</button>
     </form>}
-    {panel === 'photos' && <OwnedPhotos url={url} onChanged={() => refresh()}/>}
+    {editable && panel === 'photos' && <OwnedPhotos url={url} onChanged={() => refresh()}/>}
   </article>
 }
 

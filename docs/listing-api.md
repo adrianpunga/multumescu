@@ -96,6 +96,8 @@ listing request DTO accepts only editable listing fields.
 | PUT | /api/v1/listings/{id} | 200, replacement body and new ETag |
 | DELETE | /api/v1/listings/{id} | 204, empty body |
 
+Changes to a purchased or delivered listing, including photo changes and deletion, return 409. A cancelled purchase allows editing again.
+
 PUT replaces all editable fields. Both PUT and DELETE require `If-Match` containing
 one quoted numeric ETag from the latest response, for example `"0"`. Wildcards,
 weak ETags and multiple tags are not supported. Unknown resource IDs return 404;

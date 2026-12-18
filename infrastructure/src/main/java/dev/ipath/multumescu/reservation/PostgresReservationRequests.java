@@ -1,5 +1,7 @@
 package dev.ipath.multumescu.reservation;
 
+import static dev.ipath.multumescu.listing.persistence.ListingJpaRepository.SOLD_RESERVATION;
+
 import static dev.ipath.multumescu.reservation.ReservationRequestException.Reason.*;
 
 import dev.ipath.multumescu.listing.persistence.ListingEntity;
@@ -217,12 +219,14 @@ public class PostgresReservationRequests implements ReservationRequests {
                     CASE WHEN EXISTS (SELECT r.id FROM ReservationRequestEntity r
                         WHERE r.listingId = l.id AND r.requesterId = :actor AND r.status = :pending) THEN true ELSE false END,
                     CASE WHEN EXISTS (SELECT r.id FROM ReservationRequestEntity r
-                        WHERE r.listingId = l.id AND r.status = :delivered) THEN true ELSE false END
+                        WHERE r.listingId = l.id AND r.status = :delivered) THEN true ELSE false END,
+                    CASE WHEN EXISTS (SELECT r.id FROM ReservationRequestEntity r
+                        WHERE r.listingId = l.id AND %s) THEN true ELSE false END
                 FROM ListingEntity l WHERE l.id IN :ids
-                """, Object[].class).setParameter("ids", listingIds).setParameter("actor", actor)
+                """.formatted(SOLD_RESERVATION), Object[].class).setParameter("ids", listingIds).setParameter("actor", actor)
                 .setParameter("accepted", Status.ACCEPTED).setParameter("pending", Status.PENDING)
                 .setParameter("delivered", Status.DELIVERED).getResultList().stream()
                 .map(row -> new Availability((UUID) row[0], (Boolean) row[1], (Boolean) row[2],
-                        (Boolean) row[3], (Boolean) row[4])).toList();
+                        (Boolean) row[3], (Boolean) row[4], (Boolean) row[5])).toList();
     }
 }

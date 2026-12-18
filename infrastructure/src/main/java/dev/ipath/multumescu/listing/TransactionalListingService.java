@@ -11,8 +11,7 @@ import java.util.function.Supplier;
 import dev.ipath.multumescu.wallet.CreditRules;
 import dev.ipath.multumescu.account.AccountProfiles;
 import dev.ipath.multumescu.account.IncompletePublishingProfileException;
-import dev.ipath.multumescu.listing.persistence.ListingEntity;
-import jakarta.persistence.LockModeType;
+import dev.ipath.multumescu.listing.persistence.ListingJpaRepository;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
@@ -22,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(readOnly = true)
 public class TransactionalListingService implements ListingUseCases {
     private final ListingService delegate;
+    private final ListingJpaRepository listings;
     private final TransactionalListingPhotos photos;
     @PersistenceContext
     private EntityManager entities;
@@ -30,8 +30,9 @@ public class TransactionalListingService implements ListingUseCases {
     private final AccountProfiles profiles;
 
     public TransactionalListingService(ListingService delegate, TransactionalListingPhotos photos,
-            CreditRules creditRules, AccountProfiles profiles) {
+            CreditRules creditRules, AccountProfiles profiles, ListingJpaRepository listings) {
         this.delegate = delegate;
+        this.listings = listings;
         this.photos = photos;
 
         this.creditRules = creditRules;
@@ -59,6 +60,7 @@ public class TransactionalListingService implements ListingUseCases {
     @Transactional
     public ListingView update(UUID id, UUID actorId, long version, ListingData data) {
         return write(() -> {
+            listings.lockEditableOwnedListing(id, actorId);
             var listing = delegate.update(id, actorId, version, data);
             entities.createQuery("""
                     UPDATE ChatConversationEntity SET snapshotTitle = :title, snapshotPrice = :price
@@ -71,16 +73,7 @@ public class TransactionalListingService implements ListingUseCases {
     @Transactional
     public void delete(UUID id, UUID actorId, long version) {
         write(() -> {
-            var listing = entities.find(ListingEntity.class, id, LockModeType.PESSIMISTIC_WRITE);
-            if (listing != null && listing.toDomain().ownerId().equals(actorId)) {
-                boolean paid = entities.createQuery("""
-                        SELECT count(r) FROM ReservationRequestEntity r
-                        WHERE r.listingId = :id AND r.status = :accepted AND r.purchasePrice IS NOT NULL
-                        """, Long.class).setParameter("id", id)
-                        .setParameter("accepted", dev.ipath.multumescu.reservation.ReservationRequests.Status.ACCEPTED)
-                        .getSingleResult() > 0;
-                if (paid) throw new ListingConflictException(null);
-            }
+            listings.lockEditableOwnedListing(id, actorId);
             photos.removeFilesAfterListingDeletion(id);
             delegate.delete(id, actorId, version);
             return null;

@@ -918,6 +918,9 @@ class ListingApiIT {
         assertEquals(409, buyer.sendMutation(reservationWrite(refund, "PATCH", "{\"status\":\"CANCELLED\"}")).statusCode());
         var refunded = buyer.send(HttpRequest.newBuilder(base().resolve("/api/v1/wallet")).GET().build());
         assertEquals("REFUND", JsonPath.read(refunded.body(), "$.entries[0].operation"));
+
+        String version = call("GET", "/" + refundable, null, null).headers().firstValue("ETag").orElseThrow();
+        assertEquals(200, call("PUT", "/" + refundable, pricedBody(10), version).statusCode());
         assertEquals("5", field(refunded, "balance"));
     }
 
@@ -931,12 +934,20 @@ class ListingApiIT {
                 "{\"items\":{\"" + listingId + "\":0}}")).statusCode());
         var requests = buyer.send(HttpRequest.newBuilder(base().resolve("/api/v1/reservation-requests")).GET().build());
         assertEquals(0, (int) JsonPath.read(requests.body(), "$.content[0].purchasePrice"));
+
+        var purchased = call("GET", "/" + listingId, null, null);
+        String version = purchased.headers().firstValue("ETag").orElseThrow();
+        assertProblem(call("PUT", "/" + listingId, pricedBody(10), version), 409);
         String id = JsonPath.read(requests.body(), "$.content[0].id");
         assertEquals(204, buyer.sendMutation(reservationWrite(base().resolve("/api/v1/reservation-requests/" + id),
                 "PATCH", "{\"status\":\"DELIVERED\"}")).statusCode());
         var wallet = buyer.send(HttpRequest.newBuilder(base().resolve("/api/v1/wallet")).GET().build());
         assertEquals("0", field(wallet, "balance"));
         assertEquals(List.of(), JsonPath.read(wallet.body(), "$.entries"));
+
+        assertProblem(call("PUT", "/" + listingId, pricedBody(10), version), 409);
+        assertProblem(call("DELETE", "/" + listingId, null, version), 409);
+        assertEquals(0, (int) JsonPath.read(call("GET", "/" + listingId, null, null).body(), "$.priceCredits"));
     }
 
     @Test
