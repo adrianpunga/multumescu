@@ -72,3 +72,6 @@ databaseChangeLog:
   - include:
       file: changes/0022-add-contact-email.yaml
       relativeToChangelogFile: true
+  - include:
+      file: changes/0023-share-application-state.yaml
+      relativeToChangelogFile: true

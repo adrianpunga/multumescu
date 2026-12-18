@@ -14,11 +14,9 @@ import org.springframework.web.server.ResponseStatusException;
 @RequestMapping("/api/v1/chat")
 class ChatController {
     private final ChatMessages messages;
-    private final ChatSocket socket;
 
-    ChatController(ChatMessages messages, ChatSocket socket) {
+    ChatController(ChatMessages messages) {
         this.messages = messages;
-        this.socket = socket;
     }
 
     record Text(@NotBlank @Size(max = 2000) String body) {}
@@ -75,7 +73,6 @@ class ChatController {
 
     private Sent sent(Optional<ChatMessages.SentMessage> result) {
         var message = result.orElseThrow(ChatController::missing);
-        socket.signal(message.recipient(), message.conversationId());
         return new Sent(message.conversationId(), message.messageId());
     }
 

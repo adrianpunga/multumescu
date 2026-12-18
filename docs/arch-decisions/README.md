@@ -36,11 +36,11 @@ guides; do not append session logs or conversational evidence to ADRs.
 
 | [0020](doc/adr/adr-0020-account-profile.md) | Account profiles and publishing eligibility | Superseded | 2026-11-14 |
 
-| [0021](doc/adr/adr-0021-account-recovery-protection.md) | Protect account recovery and revoke password sessions | Accepted | 2026-11-18 |
+| [0021](doc/adr/adr-0021-account-recovery-protection.md) | Protect account recovery and revoke password sessions | Superseded | 2026-11-18 |
 
 | [0022](doc/adr/adr-0022-transaction-context-and-wallet-provenance.md) | Explain transactions and wallet provenance | Accepted | 2026-11-18 |
 
-| [0023](doc/adr/adr-0023-contextual-messenger-and-retained-history.md) | Contextual messenger and retained conversation history | Accepted | 2026-11-19 |
+| [0023](doc/adr/adr-0023-contextual-messenger-and-retained-history.md) | Contextual messenger and retained conversation history | Superseded | 2026-11-19 |
 
 | [0024](doc/adr/adr-0024-desktop-test-tunnel.md) | Publish the desktop test environment through Cloudflare Tunnel | Accepted | 2026-11-20 |
 
@@ -48,13 +48,14 @@ guides; do not append session logs or conversational evidence to ADRs.
 
 | [0026](doc/adr/adr-0026-fixed-listing-prices.md) | Use configurable fixed values for listing writes | Accepted | 2026-11-20 |
 
-Next available ID: 0027.
-
 | [0027](doc/adr/adr-0027-email-data-deletion-requests.md) | Receive data deletion requests through a monitored mailbox | Accepted | 2026-12-06 |
 
 | [0028](doc/adr/adr-0028-public-privacy-and-cookie-pages.md) | Publish privacy and cookie information through the shared footer | Accepted | 2026-12-06 |
 
 | [0029](doc/adr/adr-0029-instructions-only-data-deletion.md) | Provide instructions-only data deletion requests | Accepted | 2026-12-06 |
+| [0030](doc/adr/adr-0030-share-application-state-between-replicas.md) | Share application state between replicas | Accepted | 2026-12-18 |
+
+Next available ID is 0031.
 
 ## Implementation baseline and remaining questions
 

@@ -686,6 +686,48 @@ class ListingApiIT {
     }
 
     @Test
+    void sharesLoginAndDeliversChatAcrossTwoApplicationInstances() throws Exception {
+        var created = call("POST", "", BODY, null);
+        assertEquals(201, created.statusCode());
+        UUID listing = UUID.fromString(field(created, "id"));
+        try (var replica = new org.springframework.boot.builder.SpringApplicationBuilder(
+                dev.ipath.multumescu.MultumescuApplication.class,
+                dev.ipath.multumescu.support.TestSignInConfiguration.class)
+                .run("--server.port=0", "--spring.docker.compose.enabled=false",
+                        "--server.servlet.session.cookie.secure=false",
+                        "--spring.datasource.url=" + POSTGRES.getJdbcUrl(),
+                        "--spring.datasource.username=" + POSTGRES.getUsername(),
+                        "--spring.datasource.password=" + POSTGRES.getPassword(),
+                        "--multumescu.photos.directory=" + photoDirectory)) {
+            int replicaPort = ((org.springframework.boot.web.server.context.WebServerApplicationContext) replica)
+                    .getWebServer().getPort();
+            URI replicaBase = URI.create("http://127.0.0.1:" + replicaPort);
+            assertEquals(200, browser.send(HttpRequest.newBuilder(
+                    replicaBase.resolve("/api/v1/auth/me")).GET().build()).statusCode());
+            var received = new CompletableFuture<String>();
+            var socket = browser.connectSocket(URI.create("ws://127.0.0.1:" + replicaPort
+                    + "/api/v1/chat/live/events"), new WebSocket.Listener() {
+                @Override
+                public CompletionStage<?> onText(WebSocket webSocket, CharSequence data, boolean last) {
+                    if (last) received.complete(data.toString());
+                    return CompletableFuture.completedFuture(null);
+                }
+            });
+            try {
+                var buyer = new TestBrowser();
+                buyer.signIn(base(), "cross-replica-" + UUID.randomUUID());
+                var sent = buyer.sendMutation(reservationWrite(
+                        base().resolve("/api/v1/chat/listing/" + listing), "POST",
+                        "{\"body\":\"Still available?\"}"));
+                assertEquals(200, sent.statusCode(), sent.body());
+                assertEquals(field(sent, "conversationId"), received.get(10, TimeUnit.SECONDS));
+            } finally {
+                socket.abort();
+            }
+        }
+    }
+
+    @Test
     void chatPreservesParticipantsHistoryAndMonotonicReadState() throws Exception {
         var created = call("POST", "", BODY, null);
         UUID listing = UUID.fromString(field(created, "id"));

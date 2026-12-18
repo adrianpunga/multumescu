@@ -1,0 +1,19 @@
+databaseChangeLog:
+  - changeSet:
+      id: 0023-share-application-state
+      author: multumescu
+      changes:
+        - sqlFile:
+            path: ../sql/0023-share-application-state.sql
+            relativeToChangelogFile: true
+            splitStatements: false
+      rollback:
+        - sql:
+            sql: |
+              DROP TRIGGER notify_chat_message ON multumescu.chat_message;
+              DROP TRIGGER notify_credential_version ON multumescu.email_credential;
+              DROP FUNCTION multumescu.notify_chat_message();
+              DROP FUNCTION multumescu.notify_credential_version();
+              DROP TABLE multumescu.authentication_attempt;
+              DROP TABLE multumescu.spring_session_attributes;
+              DROP TABLE multumescu.spring_session;

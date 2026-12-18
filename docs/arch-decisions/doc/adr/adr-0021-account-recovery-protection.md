@@ -1,7 +1,7 @@
 # ADR-0021: Protect account recovery and revoke password sessions
 
 ## Status
-Accepted
+Superseded
 
 ## Date
 2026-11-18
@@ -54,5 +54,5 @@ deferred until automatic durable delivery retries are required.
 None
 
 ## Superseded by
-None
+ADR-0030
 

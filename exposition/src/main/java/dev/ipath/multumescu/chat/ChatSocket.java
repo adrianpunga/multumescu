@@ -29,10 +29,9 @@ public class ChatSocket extends TextWebSocketHandler implements WebSocketConfigu
                 || credentials.sessionIsCurrent(UUID.fromString(session.getPrincipal().getName()), value);
     }
 
-    @org.springframework.transaction.event.TransactionalEventListener
-    public void passwordChanged(dev.ipath.multumescu.account.PasswordChanged event) {
+    void closeForReset(UUID accountId) {
         sessions.values().forEach(session -> {
-            if (event.accountId().toString().equals(session.getPrincipal().getName())) {
+            if (accountId.toString().equals(session.getPrincipal().getName())) {
                 sessions.remove(session.getId());
                 try {
                     session.close(CloseStatus.POLICY_VIOLATION);
@@ -67,6 +66,17 @@ public class ChatSocket extends TextWebSocketHandler implements WebSocketConfigu
     @Override
     public void afterConnectionClosed(WebSocketSession session, CloseStatus status) {
         sessions.remove(session.getId());
+    }
+
+    void reconnectAll() {
+        sessions.values().forEach(session -> {
+            sessions.remove(session.getId());
+            try {
+                session.close(CloseStatus.SERVICE_RESTARTED);
+            } catch (IOException ignored) {
+                // The connection may already be closed.
+            }
+        });
     }
 
     void signal(UUID recipient, UUID conversation) {

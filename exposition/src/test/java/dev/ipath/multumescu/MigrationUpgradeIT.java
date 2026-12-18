@@ -45,7 +45,7 @@ class MigrationUpgradeIT {
             try (var statement = connection.createStatement()) {
                 try (var rows = statement.executeQuery("SELECT count(*) FROM public.databasechangelog")) {
                     assertTrue(rows.next());
-                    assertEquals(22, rows.getInt(1));
+                    assertEquals(23, rows.getInt(1));
                 }
                 try (var rows = statement.executeQuery("SELECT md5sum FROM public.databasechangelog WHERE id='0001-create-application-schema'")) {
                     assertTrue(rows.next());

@@ -1,7 +1,7 @@
 # ADR-0023: Contextual messenger and retained conversation history
 
 ## Status
-Accepted
+Superseded
 
 ## Date
 2026-11-19
@@ -55,5 +55,5 @@ and migration tests.
 None
 
 ## Superseded by
-None
+ADR-0030
 
